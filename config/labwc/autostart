@@ -1,0 +1,4 @@
+# Started by labwc at login
+
+# Status bar
+yambar >/dev/null 2>&1 &

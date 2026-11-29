@@ -1,0 +1,57 @@
+# Colors match the rofi theme (RRGGBBAA)
+fg: &fg cdd6f4ff
+dim: &dim 6c7086ff
+accent: &accent 89b4faff
+warn: &warn f9e2afff
+
+bar:
+  location: top
+  height: 28
+  spacing: 6
+  margin: 10
+  background: 1e1e2ef2
+  foreground: *fg
+  font: MesloLGM Nerd Font:size=11
+  border:
+    bottom-width: 1
+    color: 45475aff
+
+  left:
+    # App launcher button
+    - label:
+        content:
+          string:
+            text: "󰀻  Apps"
+            foreground: *accent
+            on-click: rofi -show drun
+
+    # Title of the focused window
+    - foreign-toplevel:
+        content:
+          map:
+            conditions:
+              ~activated: {empty: {}}
+              activated:
+                - string: {text: "  {title}", max: 80}
+
+  right:
+    # Volume (scroll to adjust, click to mute)
+    - pulse:
+        content:
+          map:
+            on-click:
+              left: pactl set-sink-mute @DEFAULT_SINK@ toggle
+              wheel-up: pactl set-sink-volume @DEFAULT_SINK@ +5%
+              wheel-down: pactl set-sink-volume @DEFAULT_SINK@ -5%
+            conditions:
+              sink_muted:
+                string: {text: "󰝟  muted", foreground: *dim}
+              ~sink_muted:
+                string: {text: "󰕾  {sink_percent}%"}
+
+    - clock:
+        time-format: "%H:%M"
+        date-format: "%a %b %d"
+        content:
+          - string: {text: "  {date}", foreground: *dim, right-margin: 12}
+          - string: {text: "  {time}", foreground: *accent}

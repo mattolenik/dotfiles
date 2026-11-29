@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<labwc_config>
+
+  <libinput>
+    <device category="default">
+      <naturalScroll>yes</naturalScroll>
+    </device>
+  </libinput>
+
+  <keyboard>
+    <!-- keep labwc's built-in keybinds -->
+    <default />
+    <keybind key="W-space">
+      <action name="Execute" command="rofi -show drun" />
+    </keybind>
+  </keyboard>
+
+</labwc_config>

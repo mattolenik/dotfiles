@@ -1,0 +1,107 @@
+configuration {
+    modes: "drun,Web:/home/matt/.config/rofi/scripts/websearch.sh,run";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    terminal: "ghostty";
+    drun-display-format: "{name}";
+    display-drun: "Apps";
+    matching: "fuzzy";
+}
+
+* {
+    bg:       #1e1e2ef2;
+    bg-alt:   #45475aff;
+    fg:       #cdd6f4ff;
+    fg-dim:   #6c7086ff;
+    accent:   #89b4faff;
+    match:    #f9e2afff;
+
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "sans 11";
+}
+
+window {
+    width:            600px;
+    background-color: @bg;
+    border:           2px;
+    border-color:     @accent;
+    border-radius:    10px;
+    padding:          12px;
+}
+
+mainbox {
+    spacing:  10px;
+    children: [ inputbar, mode-switcher, message, listview ];
+}
+
+mode-switcher {
+    spacing: 6px;
+}
+
+button {
+    padding:       4px 10px;
+    border-radius: 6px;
+    text-color:    @fg-dim;
+}
+
+button selected {
+    background-color: @bg-alt;
+    text-color:       @accent;
+}
+
+message {
+    padding: 0 8px;
+}
+
+textbox {
+    text-color: @fg-dim;
+}
+
+inputbar {
+    spacing:  8px;
+    padding:  6px 8px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+}
+
+entry {
+    placeholder:       "Search…";
+    placeholder-color: @fg-dim;
+}
+
+listview {
+    lines:     12;
+    columns:   1;
+    scrollbar: false;
+    spacing:   2px;
+}
+
+element {
+    padding:       6px 8px;
+    spacing:       10px;
+    border-radius: 6px;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element selected.normal {
+    background-color: @bg-alt;
+    text-color:       #ffffffff;
+}
+
+element-icon {
+    size: 24px;
+}
+
+element-text {
+    vertical-align:   0.5;
+    highlight:        bold #f9e2af;
+    text-color:       inherit;
+}
