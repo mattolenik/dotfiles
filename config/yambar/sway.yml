@@ -10,12 +10,9 @@ bar:
   height: 28
   spacing: 6
   margin: 10
-  background: 1e1e2ef2
+  background: 000000ff
   foreground: *fg
   font: MesloLGM Nerd Font:size=11
-  border:
-    bottom-width: 1
-    color: 45475aff
 
   left:
     # App launcher button
@@ -26,13 +23,18 @@ bar:
             foreground: *accent
             on-click: rofi -show drun
 
-    # Workspaces (click to switch) + resize-mode indicator
+    # Workspaces: click to switch, right-click to send the focused window there,
+    # scroll to step through them. Plus a resize-mode indicator.
     - i3:
         sort: native
         content:
           "":
             map:
-              on-click: swaymsg --quiet workspace {name}
+              on-click:
+                left: swaymsg --quiet workspace {name}
+                right: swaymsg --quiet move container to workspace {name}
+                wheel-up: swaymsg --quiet workspace prev_on_output
+                wheel-down: swaymsg --quiet workspace next_on_output
               conditions:
                 state == focused:
                   string: {text: " {name} ", foreground: 1e1e2eff, deco: {background: {color: 89b4faff}}}
@@ -48,6 +50,21 @@ bar:
                 mode != default:
                   string: {text: "  {mode}", foreground: *warn}
                 mode == default: {empty: {}}
+
+    # Workspace buttons: previous / next / new (right-click "+" to take the window along)
+    - label:
+        content:
+          list:
+            spacing: 4
+            items:
+              - string: {text: " 󰁍 ", foreground: *dim, on-click: swaymsg --quiet workspace prev_on_output}
+              - string: {text: " 󰁔 ", foreground: *dim, on-click: swaymsg --quiet workspace next_on_output}
+              - string:
+                  text: " 󰐕 "
+                  foreground: *accent
+                  on-click:
+                    left: /home/matt/.config/sway/scripts/new-workspace.sh
+                    right: /home/matt/.config/sway/scripts/new-workspace.sh move
 
     # Title of the focused window
     - foreign-toplevel:

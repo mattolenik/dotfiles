@@ -13,16 +13,19 @@ set $menu rofi -show drun
 
 ### Look (same palette as rofi / yambar)
 font pango:sans 10
-output * bg #1e1e2e solid_color
+output * bg #000000 solid_color
 
-default_border pixel 2
-default_floating_border normal
-hide_edge_borders smart
+# Borders only *between* tiled windows, coloured like the background so they
+# look like gaps. Drag them with the mouse to resize. Hidden at screen edges.
+default_border pixel 4
+default_floating_border none
+hide_edge_borders both
+gaps inner 0
 
 #                       border    background text      indicator child_border
-client.focused          #89b4fa   #89b4fa    #1e1e2e   #f9e2af   #89b4fa
-client.focused_inactive #45475a   #45475a    #cdd6f4   #45475a   #45475a
-client.unfocused        #313244   #1e1e2e    #6c7086   #313244   #313244
+client.focused          #45475a   #45475a    #ffffff   #000000   #000000
+client.focused_inactive #45475a   #45475a    #cdd6f4   #000000   #000000
+client.unfocused        #313244   #1e1e2e    #6c7086   #000000   #000000
 client.urgent           #f38ba8   #f38ba8    #1e1e2e   #f38ba8   #f38ba8
 
 ### Input (matches labwc: natural scrolling everywhere, tap-to-click on touchpads)
@@ -45,7 +48,8 @@ bindsym Mod1+Tab exec rofi -modes window -show window
 bindsym $mod+Shift+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
-floating_modifier $mod normal
+# Super+right-drag moves windows, Super+left-drag resizes
+floating_modifier $mod inverse
 
 ### Focus / move (vim keys or arrows)
 bindsym $mod+$left focus left
