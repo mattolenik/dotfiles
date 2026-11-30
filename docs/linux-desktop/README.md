@@ -1,0 +1,381 @@
+# Linux desktop: sway + yambar
+
+How the Linux desktop on this machine (CachyOS) is put together: what runs, where every
+config file lives, why it's set up the way it is, and every hotkey and mouse interaction.
+
+The main session is **sway** (tiling Wayland compositor) with **yambar** as the status bar,
+**rofi** as the launcher and menus, **mako** for notifications, and **ghostty** as the
+terminal. A **labwc** (stacking) session also exists and shares the bar, rofi and palette;
+sway was set up to feel like it.
+
+```
+                         ┌──────────────────────── sway ────────────────────────┐
+ login ── sway session ──┤ exec yambar -c ~/.config/yambar/sway.yml   (bar)      │
+                         │ exec mako                                 (notify)   │
+                         │ keybindings ──► rofi (apps, web, windows, power)     │
+                         │             ──► scripts/screenshot.sh (grim, slurp)  │
+                         │             ──► scripts/new-workspace.sh             │
+                         │             ──► ~/.local/bin/qcal (calendar)         │
+                         └──────────────────────────────────────────────────────┘
+ yambar ──► memswap.sh (/proc/meminfo), pulse (volume), clock ──► ikhal, power ──► powermenu.sh
+```
+
+---
+
+## 1. Where the configuration lives
+
+Everything that is configured by hand is tracked in the dotfiles repo,
+`~/.dotfiles` (github.com:mattolenik/dotfiles), and linked into place with
+[rcm](https://github.com/thoughtbot/rcm): `~/.dotfiles/config/X` → `~/.config/X`. The links
+are per file, not per directory. **After adding a new file to the repo, run `rcup`** (or make
+the symlink yourself) or the live location won't see it.
+
+| Repo path (`~/.dotfiles/…`) | Live path | What it is |
+|---|---|---|
+| `config/sway/config` | `~/.config/sway/config` | sway: look, input, every keybinding, window rules, startup |
+| `config/sway/scripts/new-workspace.sh` | `~/.config/sway/scripts/…` | Jump to (or move a window to) the lowest empty workspace |
+| `config/sway/scripts/screenshot.sh` | `~/.config/sway/scripts/…` | Screenshots + notifications |
+| `config/yambar/sway.yml` | `~/.config/yambar/sway.yml` | Bar used **under sway** (adds workspaces) |
+| `config/yambar/config.yml` | `~/.config/yambar/config.yml` | Bar used **under labwc** (yambar's default path) |
+| `config/yambar/memswap.sh` | `~/.config/yambar/memswap.sh` | Feeds memory/swap numbers to the bar |
+| `config/rofi/config.rasi` | `~/.config/rofi/config.rasi` | Launcher modes and theme |
+| `config/rofi/scripts/websearch.sh` | `~/.config/rofi/scripts/…` | rofi "Web" mode (DuckDuckGo in Firefox) |
+| `config/rofi/scripts/powermenu.sh` | `~/.config/rofi/scripts/…` | Lock / suspend / hibernate / log out / reboot / shut down |
+| `config/labwc/{rc.xml,menu.xml,autostart}` | `~/.config/labwc/…` | The labwc session |
+| `CALENDAR.md` | — | Full docs for the calendar setup (see §8) |
+
+Not tracked / system-provided:
+
+| Path | Notes |
+|---|---|
+| `/etc/sway/config.d/50-systemd-user.conf` | Included at the end of the sway config. Exports `WAYLAND_DISPLAY`, `SWAYSOCK`, `XDG_CURRENT_DESKTOP=sway` to systemd/D-Bus so user services and portals work. |
+| `/etc/sway/config` | Sway's stock config. **Not loaded** (ours replaces it). |
+| `~/.config/mako/` | Doesn't exist; mako runs with its default look. |
+| `~/.local/bin/qcal`, khal / vdirsyncer configs | Calendar; see `CALENDAR.md`. |
+
+---
+
+## 2. Design principles
+
+- **One palette everywhere.** sway borders, yambar, rofi and the notifications all use the
+  same dark palette (Catppuccin Mocha colours), so nothing looks bolted on.
+- **Feels like labwc, uses sway where sway is better.** Same launcher keys, natural scrolling,
+  tap-to-click, Alt+Tab window switcher; but tiling, workspaces and scratchpad come from sway.
+- **Mouse-friendly tiling.** No visible borders; the gaps between tiled windows are drag
+  handles for resizing. The bar is clickable: workspaces, volume, calendar, power.
+- **Small shell scripts over big tools.** Screenshots are grim + slurp + a script, not a
+  screenshot app; the bar's memory readout is a tiny awk loop; menus are rofi.
+- **Everything is reproducible from the repo.** Configs and scripts live in `~/.dotfiles`; the
+  only manual step on a new machine is `rcup` plus installing packages.
+- **Same-width bar segments.** Things that change state (volume muted/unmuted) are built to
+  keep the same width so the rest of the bar never jumps.
+
+### Palette
+
+| Name | Value | Used for |
+|---|---|---|
+| fg | `#cdd6f4` | Normal text |
+| dim | `#6c7086` | Secondary text (date, muted volume, empty swap) |
+| accent | `#89b4fa` | Highlights: "Apps" button, clock time, focused workspace, rofi border |
+| warn | `#f9e2af` | Warnings: swap in use, sway mode indicator, rofi match highlight |
+| red | `#f38ba8` | Power button, urgent workspace/window |
+| line | `#45475a` | Bar separators, bar bottom border, unfocused workspace, rofi selection |
+| surface | `#313244` / `#1e1e2e` | Unfocused window colours, labwc bar background |
+| black | `#000000` | sway wallpaper, sway bar background, window gaps |
+
+---
+
+## 3. sway
+
+Config: `~/.dotfiles/config/sway/config`. Reload after editing with **Super+Shift+C** (no
+logout needed; `exec` lines don't rerun on reload). Check for errors first with
+`sway -C -c ~/.config/sway/config`.
+
+### Look
+
+- Wallpaper: solid black (`output * bg #000000 solid_color`).
+- Window font: `pango:sans 10`.
+- **Borders as gaps:** `default_border pixel 4`, coloured black like the background, and
+  `hide_edge_borders both`. Result: no visible borders, just 4px black gaps *between* tiled
+  windows, which are drag handles for resizing. Floating windows have no border.
+- Title bars (tabbed/stacked layouts): focused `#45475a` with white text, unfocused `#1e1e2e`
+  with dim text, urgent red.
+
+### Input
+
+- Mice and touchpads: natural scrolling.
+- Touchpads: tap-to-click.
+
+### Startup (run once at login)
+
+| Line | Why |
+|---|---|
+| `exec yambar -c ~/.config/yambar/sway.yml` | The bar (replaces swaybar). |
+| `exec mako` | Notification daemon. Needed for screenshot and calendar notifications. Without it notifications go nowhere. |
+| `include /etc/sway/config.d/*` | System snippet that exports the session environment to systemd/D-Bus. |
+
+### Window rules
+
+| Window | Rule |
+|---|---|
+| Firefox Picture-in-Picture | Floating + sticky (stays on every workspace) |
+| Steam Friends List / Settings / News | Floating |
+| Any `pop-up` role or `dialog` type | Floating |
+| `ikhal` (app_id `me.olenik.ikhal`) | Floating, 1100×700, centred |
+
+---
+
+## 4. Hotkeys
+
+`Super` is the Windows/logo key (`$mod`). Movement keys are vim-style `h j k l` **or** the
+arrow keys, everywhere they appear.
+
+### Apps and session
+
+| Keys | Action |
+|---|---|
+| Super+Return | Terminal (ghostty) |
+| Super+Space / Super+D | App launcher (rofi; Ctrl+Tab or Shift+→ cycles Apps → Web → Run) |
+| Alt+Tab | Window switcher (rofi) |
+| Super+C | Quick-add calendar event (`qcal --launcher`) |
+| Super+Shift+Q | Close the focused window |
+| Super+Shift+C | Reload sway config |
+| Super+Shift+E | Exit sway (asks first) |
+
+### Focus and moving windows
+
+| Keys | Action |
+|---|---|
+| Super+H/J/K/L or Super+arrows | Focus left / down / up / right |
+| Super+Shift+H/J/K/L or Super+Shift+arrows | Move window left / down / up / right |
+| Super+A | Focus the parent container |
+| Super+Tab | Toggle focus between tiled and floating windows |
+
+### Workspaces
+
+| Keys | Action |
+|---|---|
+| Super+1 … Super+9, Super+0 | Go to workspace 1–9, 10 |
+| Super+Shift+1 … Super+Shift+0 | Send the focused window to workspace 1–10 |
+
+(For "next/previous workspace" and "new empty workspace", use the bar buttons, §6.)
+
+### Layout
+
+| Keys | Action |
+|---|---|
+| Super+B | Next window splits horizontally (side by side) |
+| Super+V | Next window splits vertically (stacked) |
+| Super+E | Toggle the current container between horizontal/vertical split |
+| Super+S | Stacking layout |
+| Super+W | Tabbed layout |
+| Super+F | Fullscreen |
+| Super+Shift+Space | Toggle floating (sway's usual Super+Space is the launcher here) |
+| Super+R | Resize mode: H/J/K/L or arrows resize by 10px, Return/Esc to leave. The bar shows the mode name in yellow while it's active. |
+
+### Scratchpad
+
+| Keys | Action |
+|---|---|
+| Super+Shift+Minus | Send the focused window to the scratchpad (hidden) |
+| Super+Minus | Show / cycle / hide scratchpad windows |
+
+### Screenshots
+
+| Keys | Action |
+|---|---|
+| Print | Whole screen → file |
+| Shift+Print | Drag an area → clipboard |
+| Ctrl+Print | Drag an area → file |
+
+Details in §7.
+
+### Media and hardware keys
+
+These also work while the screen is locked (`--locked`).
+
+| Key | Action |
+|---|---|
+| Mute / Volume Down / Volume Up | Toggle mute, −5%, +5% on the default output (pactl) |
+| Mic Mute | Toggle mute on the default input |
+| Play, Pause / Prev / Next / Stop | Media control (playerctl) |
+| Brightness Down / Up | −5% / +5% (brightnessctl) |
+
+### Mouse
+
+| Gesture | Action |
+|---|---|
+| Drag the gap between two tiled windows | Resize them |
+| Super+right-drag | Move a window (floating or tiled) |
+| Super+left-drag | **Disabled** on purpose (was resize; use the gaps instead) |
+| Bar interactions | See §6 |
+
+---
+
+## 5. rofi (launcher and menus)
+
+Config: `~/.dotfiles/config/rofi/config.rasi`. Rounded dark window with an accent border,
+Papirus-Dark icons, fuzzy matching, `sans 11`.
+
+| Mode | How to get there | What it does |
+|---|---|---|
+| **Apps** (`drun`) | Super+Space, Super+D, or the bar's "Apps" button | Launch installed applications |
+| **Web** | Open the launcher, press Ctrl+Tab (or Shift+→, or click the mode button) | Type a query, Enter → DuckDuckGo in Firefox. Bangs work: `!w` Wikipedia, `!aw` Arch Wiki, `!yt` YouTube. (`websearch.sh`) |
+| **Run** | Ctrl+Tab again | Run any command |
+| **Windows** | Alt+Tab | Switch to an open window |
+| **Power menu** | Bar's red power button | Lock (swaylock, black), Suspend, Hibernate, Log out, Reboot, Shut down. (`powermenu.sh`) |
+
+The power menu works under both sway and labwc. Hibernate first asks logind whether it's
+possible and explains why not if it isn't (needs an on-disk swap at least as big as RAM).
+
+---
+
+## 6. yambar (the status bar)
+
+Two configs that are kept **identical except for**:
+
+| | `sway.yml` (sway) | `config.yml` (labwc) |
+|---|---|---|
+| Left side | Apps, workspaces, workspace buttons, title | Apps, title |
+| Background | `000000ff` (solid black, matches sway) | `1e1e2ef2` (slightly translucent) |
+| Bottom border | none | 2px `#45475a` |
+| Volume strike "mask" colour | `000000ff` | `1e1e2eff` |
+
+**When you change one, make the same change in the other.**
+
+### Layout
+
+```
+sway:   󰀻 Apps │ 1 2 3 │ 󰁍 󰁔 󰐕 │ window title          󰻠  7% │  2.9/31.2G  󰓡 0.0G │ 󰕾 15% │ Mon Nov 30  13:51 │ 󰐥
+labwc:  󰀻 Apps │ window title                          (same right side)
+```
+
+- Height 48px, font `MesloLGM Nerd Font:size=19` (a monospaced Nerd Font, so every
+  character, icons included, is the same width).
+- 10px between modules, 17px margin at each end.
+- `│` separators in the faint `line` colour between every segment. The one before the window
+  title is part of the title module, so it disappears when nothing is focused.
+
+### Segments and interactions
+
+| Segment | Shows | Mouse |
+|---|---|---|
+| **󰀻 Apps** | Launcher button | Click: rofi app launcher |
+| **Workspaces** (sway) | Each workspace number. Focused = blue block, urgent = red, other visible = grey block, hidden = dim text. Resize mode name appears in yellow when active. | Click: go there. Right-click: send the focused window there. Scroll: previous/next workspace. |
+| **󰁍 󰁔 󰐕** (sway) | Workspace buttons | 󰁍 / 󰁔: previous / next workspace on this output. 󰐕: go to the lowest-numbered empty workspace. Right-click 󰐕: take the focused window with you. |
+| **Window title** | Focused window's title (max 80 characters) | — |
+| **󰻠 CPU** | Total CPU usage %, updated every 2s | — |
+| ** Memory** | Used / total RAM in GiB. "Used" = total − available, so disk cache doesn't count (matches `free`). | — |
+| **󰓡 Swap** | Swap used in GiB. Grey when empty, yellow when anything is swapped out. | — |
+| **󰕾 Volume** | Default output volume. When muted: muted-speaker icon, grey number with a line through it. | Click: mute/unmute. Scroll: ±5%. |
+| **Date  Time** | `Mon Nov 30` (dim) and `13:51` (blue) | Click either: opens `ikhal` (calendar TUI) in a floating terminal |
+| **󰐥 Power** | Red power icon | Click: rofi power menu |
+
+### How the trickier parts work
+
+- **Memory and swap** come from `memswap.sh`, not yambar's `mem` module: that module can't
+  report swap and its `:gib` formatter only shows whole numbers. The script runs continuously
+  (yambar `script` module), reads `/proc/meminfo` every 2s, and prints tags: `mem_used`,
+  `mem_total`, `mem_pct`, `swap_used`, `swap_total`, `swap_pct` (GiB as floats with one
+  decimal, percentages as ranges). Unused tags are there for future tweaks, e.g.
+  `{swap_used:.1}/{swap_total:.1}G`.
+- **CPU** uses the built-in `cpu` module. It produces one item per core plus the total
+  (`id == -1`); the config only renders the total. (Per-core bars were tried and removed.)
+- **Muted volume strikethrough.** yambar can't strike text, and the Unicode combining-stroke
+  character isn't composed by its text renderer (it showed as `1–5–%–`). Instead the number
+  gets two stacked underline decorations: one in the dim colour, 25px tall (reaching the middle
+  of the text), then one in the opaque bar background, 23px tall, covering all but a 2px line.
+  Decorations are drawn behind the text, so the digits sit on top of the line.
+- **Volume never changes width.** The muted variant is built from two pieces (icon + struck
+  number), and yambar normally puts 2px between pieces. It's wrapped in an explicit
+  `list` with `spacing: 0` so it's exactly as wide as the unmuted string. Verified by measuring
+  the rendered bar.
+- **Separators** are one YAML anchor at the top of each file:
+  ```yaml
+  separator: &separator
+    content:
+      string: {text: "│", foreground: *line}
+  ```
+  and each gap is just `- label: *separator`.
+- **Icons** are Nerd Font codepoints: CPU `nf-md-cpu_64_bit` (U+F0EE0), RAM `nf-fa-memory`
+  (U+EFC5), swap `nf-md-swap_horizontal` (U+F04E1). Search others at nerdfonts.com, or check
+  what the installed font has with fontTools.
+
+### Working on the bar
+
+```sh
+# Check a config for errors (doesn't start a bar)
+yambar --validate -c ~/.config/yambar/sway.yml
+
+# Restart the running bar after editing (sway)
+pkill -x yambar; yambar -c ~/.config/yambar/sway.yml &
+
+# Docs
+man 5 yambar-modules-cpu     # also -mem, -script, -pulse, -i3, -clock, -label …
+man 5 yambar-particles       # string, list, map, ramp …
+man 5 yambar-decorations     # background, underline, overline, border, stack
+man 5 yambar-tags            # formatters like {x:.1} {x:gib} {x:3}
+```
+
+yambar is not restarted by a sway reload; restart it by hand. At startup the log may show a
+few `tag swap_pct not found` warnings before `memswap.sh` sends its first numbers; they're
+harmless.
+
+---
+
+## 7. Screenshots and notifications
+
+Script: `~/.dotfiles/config/sway/scripts/screenshot.sh`, using **grim** (capture), **slurp**
+(drag to select an area), **wl-copy** (clipboard) and **notify-send** → **mako**.
+
+| Keys | Mode | Result | Notification |
+|---|---|---|---|
+| Print | `screen-file` | Whole screen → `~/Pictures/Screenshots/YYYY-MM-DD_HH-MM-SS.png` | "Screenshot saved to file", the path, and a thumbnail. **Click it to open the image** in the default viewer (`xdg-open`). |
+| Shift+Print | `area-clip` | Drag an area → clipboard as PNG | "Screenshot copied to clipboard" |
+| Ctrl+Print | `area-file` | Drag an area → file, as above | Same as Print |
+
+- Press **Esc** while dragging to cancel. Nothing is saved and no notification appears.
+- If capturing fails, a critical notification says so.
+- The script can also be run by hand: `~/.config/sway/scripts/screenshot.sh area-file`.
+- "Default viewer" is whatever `xdg-mime query default image/png` says (currently Chromium).
+  To use Gwenview instead: `xdg-mime default org.kde.gwenview.desktop image/png`.
+
+**mako** handles all desktop notifications. Default mako behaviour: left-click runs the
+notification's action (here: open the screenshot), right-click dismisses it. From a terminal:
+`makoctl dismiss` (top one), `makoctl dismiss -a` (all), `makoctl list`. It has no config
+file yet, so it uses mako's plain default look; a `~/.config/mako/config` in the repo could
+theme it with the palette above.
+
+---
+
+## 8. Calendar (Fastmail)
+
+Fully documented in `~/.dotfiles/CALENDAR.md`. The parts that touch sway and the bar:
+
+- **Super+C**: quick-add an event in plain English (`qcal --launcher`, e.g.
+  "Dentist tomorrow 3pm"), with a notification when it's saved.
+- **Click the date or time** in the bar: opens `ikhal`, floating and centred.
+- Events sync two-way with Fastmail every 15 minutes (vdirsyncer systemd timer).
+
+---
+
+## 9. labwc session
+
+The stacking-window session, selectable at login. It shares rofi, the power menu and the
+palette, and starts yambar with the default `~/.config/yambar/config.yml` from
+`~/.config/labwc/autostart`. Its keybindings and menu are in `~/.config/labwc/rc.xml` and
+`menu.xml`. It doesn't start mako, and the screenshot keys are sway-only.
+
+---
+
+## 10. Common tasks
+
+| Task | How |
+|---|---|
+| Apply a sway config change | Super+Shift+C (check first: `sway -C -c ~/.config/sway/config`) |
+| Apply a yambar change | `pkill -x yambar; yambar -c ~/.config/yambar/sway.yml &` |
+| Add a new script/config file | Put it under `~/.dotfiles/config/…`, `chmod +x` if it's a script, run `rcup` |
+| Commit changes | `cd ~/.dotfiles && git add … && git commit && git push` |
+| No notifications appear | `pgrep mako` — if it's not running, `mako &` (sway starts it at login) |
+| Bar shows wrong/old content | It's a separate process: restart it (sway reload doesn't) |
+| Find a key's current binding | `swaymsg -t get_config \| jq -r .config \| grep -n <key>` |
