@@ -48,8 +48,10 @@ bindsym Mod1+Tab exec rofi -modes window -show window
 bindsym $mod+Shift+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
-# Super+right-drag moves windows, Super+left-drag resizes
+# Super+right-drag moves windows. Super+left-drag (resize) is disabled below;
+# resize by dragging the handles between windows instead.
 floating_modifier $mod inverse
+bindsym --whole-window $mod+button1 nop
 
 ### Focus / move (vim keys or arrows)
 bindsym $mod+$left focus left
