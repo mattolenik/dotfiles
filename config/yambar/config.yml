@@ -53,5 +53,6 @@ bar:
         time-format: "%H:%M"
         date-format: "%a %b %d"
         content:
-          - string: {text: "  {date}", foreground: *dim, right-margin: 12}
-          - string: {text: "  {time}", foreground: *accent}
+          # Click date/time to open ikhal (khal's TUI) in a floating terminal
+          - string: {text: "  {date}", foreground: *dim, right-margin: 12, on-click: ghostty --class=me.olenik.ikhal -e ikhal}
+          - string: {text: "  {time}", foreground: *accent, on-click: ghostty --class=me.olenik.ikhal -e ikhal}

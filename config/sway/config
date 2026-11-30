@@ -147,8 +147,12 @@ for_window [app_id="firefox" title="^Picture-in-Picture$"] floating enable, stic
 for_window [class="steam" title="^(Friends List|Steam Settings|Steam - News.*)$"] floating enable
 for_window [window_role="pop-up"] floating enable
 for_window [window_type="dialog"] floating enable
+for_window [app_id="me.olenik.ikhal"] floating enable, resize set 1100 700, move position center
 
 ### Bar: yambar (sway variant with workspaces), instead of swaybar
 exec yambar -c ~/.config/yambar/sway.yml
 
 include /etc/sway/config.d/*
+
+# Quick-add calendar event (khal + vdirsyncer, rule-based parser)
+bindsym $mod+c exec ~/.local/bin/qcal --launcher
