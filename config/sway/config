@@ -138,9 +138,12 @@ bindsym --locked XF86AudioStop exec playerctl stop
 bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 
-### Screenshots: Print = whole screen to ~/Pictures/Screenshots, Shift+Print = pick an area, copied to clipboard
-bindsym Print exec mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png
-bindsym Shift+Print exec grim -g "$(slurp)" - | wl-copy
+### Screenshots (see scripts/screenshot.sh; each one shows a notification, click a file one to open it)
+# Print = whole screen to ~/Pictures/Screenshots, Shift+Print = pick an area to the clipboard,
+# Ctrl+Print = pick an area to ~/Pictures/Screenshots
+bindsym Print exec ~/.config/sway/scripts/screenshot.sh screen-file
+bindsym Shift+Print exec ~/.config/sway/scripts/screenshot.sh area-clip
+bindsym Ctrl+Print exec ~/.config/sway/scripts/screenshot.sh area-file
 
 ### Window rules
 for_window [app_id="firefox" title="^Picture-in-Picture$"] floating enable, sticky enable
@@ -151,6 +154,8 @@ for_window [app_id="me.olenik.ikhal"] floating enable, resize set 1100 700, move
 
 ### Bar: yambar (sway variant with workspaces), instead of swaybar
 exec yambar -c ~/.config/yambar/sway.yml
+# Notification daemon (screenshot notifications, etc.)
+exec mako
 
 include /etc/sway/config.d/*
 
