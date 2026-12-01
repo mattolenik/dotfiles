@@ -102,9 +102,9 @@ bar:
         time-format: "%H:%M"
         date-format: "%a %b %d"
         content:
-          # Click date/time to open ikhal (khal's TUI) in a floating terminal
-          - string: {text: "  {date}", foreground: *dim, right-margin: 21, on-click: ghostty --class=me.olenik.ikhal -e ikhal}
-          - string: {text: "  {time}", foreground: *accent, on-click: ghostty --class=me.olenik.ikhal -e ikhal}
+          # Click date/time to toggle fantical (calendar popup)
+          - string: {text: "  {date}", foreground: *dim, right-margin: 21, on-click: /home/matt/.local/bin/fantical-toggle}
+          - string: {text: "  {time}", foreground: *accent, on-click: /home/matt/.local/bin/fantical-toggle}
 
     - label: *separator
 

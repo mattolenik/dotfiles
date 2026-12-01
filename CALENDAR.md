@@ -1,7 +1,7 @@
 # Linux desktop calendar (Fastmail CalDAV)
 
 Sway on Linux, synced two-way with Fastmail over CalDAV. No GUI calendar app and no AI:
-events are added with a rule-based parser and viewed in `ikhal`.
+events are added with a rule-based parser and viewed in `fantical` (or `ikhal` in a shell).
 
 ```
 Fastmail (CalDAV) <── vdirsyncer (systemd timer, 15 min) ──> ~/.local/share/calendars/fastmail/*.ics
@@ -27,8 +27,9 @@ The parser and launcher also use `fuzzel`, `notify-send`, `secret-tool` (gnome-k
 | `~/.config/khal/config` | no | Calendar discovery, ISO date formats, default calendar |
 | `~/.local/bin/qcal` | no | Rule-based natural-language event entry (Python, stdlib only) |
 | `~/.config/systemd/user/vdirsyncer.service.d/metasync.conf` | no | Adds `metasync` after each sync |
-| `config/sway/config` | yes | `$mod+c` → `qcal --launcher`; floating rule for ikhal |
-| `config/yambar/sway.yml`, `config/yambar/config.yml` | yes | Clicking the clock opens ikhal |
+| `~/.local/bin/fantical`, `fantical-toggle` | no | Desktop calendar popup (repo `~/widgets/fantical`) and its toggle script |
+| `config/sway/config` | yes | `$mod+c` → `fantical-toggle`; floating rule for fantical |
+| `config/yambar/sway.yml`, `config/yambar/config.yml` | yes | Clicking the clock toggles fantical |
 | `~/.local/share/calendars/fastmail/` | no | Synced data, one directory per Fastmail calendar |
 | `~/.local/share/vdirsyncer/status/` | no | vdirsyncer sync state |
 
@@ -126,12 +127,25 @@ goes to next year.
 Checked against khal 0.14.1: `--` before the title keeps titles that start with `-` intact. An
 all-day span's end date is inclusive (`dec 20 - dec 27` covers the 27th).
 
+## Fantical (desktop calendar)
+
+A small Rust popup (repo `~/widgets/fantical`, installed to `~/.local/bin/fantical`). Clicking
+the yambar clock or pressing `$mod+c` runs `fantical-toggle`, which opens it at the top right
+or closes it if already open; it also closes when it loses focus. It shows an agenda and month
+grid, and has a quick-add field (syntax: see the spec,
+`~/widgets/fantical/docs/superpowers/specs/2026-11-30-fantical-design.md`). Some calendars
+(e.g. holidays, birthdays) are read-only. It reads the `.ics` files under
+`~/.local/share/calendars/fastmail/`, writes new events there as `.ics`, and triggers
+`vdirsyncer sync`.
+
 ## Desktop integration
 
-- **sway:** `bindsym $mod+c exec ~/.local/bin/qcal --launcher`, and
-  `for_window [app_id="me.olenik.ikhal"] floating enable, resize set 1100 700, move position center`
+- **sway:** `bindsym $mod+c exec ~/.local/bin/fantical-toggle`, and
+  `for_window [app_id="me.olenik.fantical"] floating enable, sticky enable, resize set 380 640, move position 4730 0`
+  (fixed for the single 5120×1440 output; coordinates are relative to the area below the bar).
 - **yambar** (the running bar uses `sway.yml`): the clock's date and time strings have
-  `on-click: ghostty --class=me.olenik.ikhal -e ikhal`.
+  `on-click: /home/matt/.local/bin/fantical-toggle`.
+- ikhal is no longer on the clock; `qcal` stays installed for shell use.
 
 ## Alternatives considered
 

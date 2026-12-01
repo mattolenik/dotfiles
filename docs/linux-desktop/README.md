@@ -15,9 +15,9 @@ sway was set up to feel like it.
                          │ keybindings ──► rofi (apps, web, windows, power)     │
                          │             ──► scripts/screenshot.sh (grim, slurp)  │
                          │             ──► scripts/new-workspace.sh             │
-                         │             ──► ~/.local/bin/qcal (calendar)         │
+                         │             ──► ~/.local/bin/fantical-toggle (cal.)  │
                          └──────────────────────────────────────────────────────┘
- yambar ──► memswap.sh (/proc/meminfo), pulse (volume), clock ──► ikhal, power ──► powermenu.sh
+ yambar ──► memswap.sh (/proc/meminfo), pulse (volume), clock ──► fantical-toggle, power ──► powermenu.sh
 ```
 
 ---
@@ -121,7 +121,7 @@ logout needed; `exec` lines don't rerun on reload). Check for errors first with
 | Firefox Picture-in-Picture | Floating + sticky (stays on every workspace) |
 | Steam Friends List / Settings / News | Floating |
 | Any `pop-up` role or `dialog` type | Floating |
-| `ikhal` (app_id `me.olenik.ikhal`) | Floating, 1100×700, centred |
+| `fantical` (app_id `me.olenik.fantical`) | Floating, sticky, 380×640, top right under the clock |
 
 ---
 
@@ -137,7 +137,7 @@ arrow keys, everywhere they appear.
 | Super+Return | Terminal (ghostty) |
 | Super+Space / Super+D | App launcher (rofi; Ctrl+Tab or Shift+→ cycles Apps → Web → Run) |
 | Alt+Tab | Window switcher (rofi) |
-| Super+C | Quick-add calendar event (`qcal --launcher`) |
+| Super+C | Toggle the fantical calendar popup (quick-add field focused) |
 | Super+Shift+Q | Close the focused window |
 | Super+Shift+C | Reload sway config |
 | Super+Shift+E | Exit sway (asks first) |
@@ -268,7 +268,7 @@ labwc:  󰀻 Apps │ window title                          (same right side)
 | ** Memory** | Used / total RAM in GiB. "Used" = total − available, so disk cache doesn't count (matches `free`). | — |
 | **󰓡 Swap** | Swap used in GiB. Grey when empty, yellow when anything is swapped out. | — |
 | **󰕾 Volume** | Default output volume. When muted: muted-speaker icon, grey number with a line through it. | Click: mute/unmute. Scroll: ±5%. |
-| **Date  Time** | `Mon Nov 30` (dim) and `13:51` (blue) | Click either: opens `ikhal` (calendar TUI) in a floating terminal |
+| **Date  Time** | `Mon Nov 30` (dim) and `13:51` (blue) | Click either: toggles the `fantical` calendar popup |
 | **󰐥 Power** | Red power icon | Click: rofi power menu |
 
 ### How the trickier parts work
@@ -352,9 +352,9 @@ theme it with the palette above.
 
 Fully documented in `~/.dotfiles/CALENDAR.md`. The parts that touch sway and the bar:
 
-- **Super+C**: quick-add an event in plain English (`qcal --launcher`, e.g.
-  "Dentist tomorrow 3pm"), with a notification when it's saved.
-- **Click the date or time** in the bar: opens `ikhal`, floating and centred.
+- **Super+C** or **click the date or time** in the bar: toggles `fantical`, a floating popup
+  at the top right with the quick-add field focused (e.g. "Dentist tomorrow 3pm").
+  `qcal` and `ikhal` are still installed for shell use.
 - Events sync two-way with Fastmail every 15 minutes (vdirsyncer systemd timer).
 
 ---
