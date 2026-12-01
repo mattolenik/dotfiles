@@ -27,8 +27,12 @@ export PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH"
 
 export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 
-setopt HIST_IGNORE_SPACE
-export SAVEHIST=3200000
+# macOS's /etc/zshrc set HISTFILE/HISTSIZE for us; Arch's doesn't, so set them here.
+HISTFILE=~/.zsh_history
+HISTSIZE=3200000
+SAVEHIST=3200000
+# Every command is written to the file immediately and other open sessions pick it up.
+setopt SHARE_HISTORY HIST_FCNTL_LOCK HIST_IGNORE_SPACE
 
 export PATH="/opt/homebrew/opt/curl/bin:$PATH"
 export PATH="/opt/homebrew/sbin:$PATH"
