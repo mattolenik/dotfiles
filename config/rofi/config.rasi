@@ -1,5 +1,11 @@
 configuration {
-    modes: "drun,Web:/home/matt/.config/rofi/scripts/websearch.sh,run";
+    modes: "combi,Web:/home/matt/.config/rofi/scripts/websearch.sh,run";
+    /* combi = app search with web-search fallback. Web adds one permanent
+       "Search the web" row after the app matches; with no app match it is
+       the only (highlighted) row, and Enter searches the typed text. */
+    combi-modes: "drun,Web:/home/matt/.config/rofi/scripts/websearch.sh";
+    combi-hide-mode-prefix: true;
+    display-combi: "Apps";
     show-icons: true;
     icon-theme: "Papirus-Dark";
     terminal: "ghostty";

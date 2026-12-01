@@ -219,7 +219,7 @@ Papirus-Dark icons, fuzzy matching, `sans 11`.
 
 | Mode | How to get there | What it does |
 |---|---|---|
-| **Apps** (`drun`) | Super+Space, Super+D, or the bar's "Apps" button | Launch installed applications |
+| **Apps** (`combi`: `drun` + Web) | Super+Space, Super+D, or the bar's "Apps" button | Launch installed applications. A permanent "Search the web" row sits under the app matches; when nothing matches it is the only, highlighted row, so Enter searches DuckDuckGo for what you typed. Ctrl+Enter runs the typed text as a command. |
 | **Web** | Open the launcher, press Ctrl+Tab (or Shift+→, or click the mode button) | Type a query, Enter → DuckDuckGo in Firefox. Bangs work: `!w` Wikipedia, `!aw` Arch Wiki, `!yt` YouTube. (`websearch.sh`) |
 | **Run** | Ctrl+Tab again | Run any command |
 | **Windows** | Alt+Tab | Switch to an open window |

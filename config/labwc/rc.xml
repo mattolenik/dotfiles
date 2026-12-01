@@ -11,7 +11,7 @@
     <!-- keep labwc's built-in keybinds -->
     <default />
     <keybind key="W-space">
-      <action name="Execute" command="rofi -show drun" />
+      <action name="Execute" command="rofi -show combi" />
     </keybind>
   </keyboard>
 

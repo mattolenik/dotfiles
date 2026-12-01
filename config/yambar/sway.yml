@@ -27,7 +27,7 @@ bar:
           string:
             text: "󰀻  Apps"
             foreground: *accent
-            on-click: rofi -show drun
+            on-click: rofi -show combi
 
     - label: *separator
 

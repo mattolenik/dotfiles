@@ -29,7 +29,7 @@ bar:
           string:
             text: "󰀻  Apps"
             foreground: *accent
-            on-click: rofi -show drun
+            on-click: rofi -show combi
 
     # Title of the focused window
     - foreign-toplevel:
