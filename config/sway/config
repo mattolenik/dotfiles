@@ -46,6 +46,8 @@ bindsym Mod1+Tab exec rofi -modes window -show window
 
 ### Session
 bindsym $mod+Shift+q kill
+# SIGTERM the focused window's process (plain `kill` above only asks the window to close)
+bindsym $mod+q exec kill -TERM $(swaymsg -t get_tree | jq '.. | select(.focused? == true) | .pid // empty')
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 # Super+right-drag moves windows. Super+left-drag (resize) is disabled below;
@@ -109,6 +111,8 @@ bindsym $mod+a focus parent
 ### Scratchpad
 bindsym $mod+Shift+minus move scratchpad
 bindsym $mod+minus scratchpad show
+# tile the focused (shown) scratchpad window into the current workspace, removing it from the scratchpad
+bindsym $mod+Control+minus floating disable
 
 ### Resize mode
 mode "resize" {

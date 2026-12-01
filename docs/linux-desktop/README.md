@@ -141,6 +141,7 @@ arrow keys, everywhere they appear.
 | Alt+Tab | Window switcher (rofi) |
 | Super+C | Toggle the fantical calendar popup (quick-add field focused) |
 | Super+Shift+Q | Close the focused window |
+| Super+Q | Quit the focused app (SIGTERM to its process; a terminal dies with whatever runs in it) |
 | Super+Shift+C | Reload sway config |
 | Super+Shift+E | Exit sway (asks first) |
 
@@ -181,6 +182,7 @@ arrow keys, everywhere they appear.
 |---|---|
 | Super+Shift+Minus | Send the focused window to the scratchpad (hidden) |
 | Super+Minus | Show / cycle / hide scratchpad windows |
+| Super+Ctrl+Minus | Tile the focused (shown) scratchpad window into the current workspace, taking it out of the scratchpad |
 
 ### Screenshots
 
