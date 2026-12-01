@@ -19,6 +19,16 @@ configuration {
     background-color: transparent;
     text-color:       @fg;
     font:             "sans 11";
+
+    /* Remap rofi's built-in default-theme palette (solarized) to ours;
+       inputbar/entry/case-indicator etc. read these, not text-color. */
+    foreground:                  @fg;
+    background:                  @bg;
+    lightfg:                     @fg-dim;
+    lightbg:                     @bg-alt;
+    normal-foreground:           @fg;
+    alternate-normal-foreground: @fg;
+    separatorcolor:              @bg-alt;
 }
 
 window {
