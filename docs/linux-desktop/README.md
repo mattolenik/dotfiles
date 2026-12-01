@@ -38,6 +38,7 @@ the symlink yourself) or the live location won't see it.
 | `config/yambar/sway.yml` | `~/.config/yambar/sway.yml` | Bar used **under sway** (adds workspaces) |
 | `config/yambar/config.yml` | `~/.config/yambar/config.yml` | Bar used **under labwc** (yambar's default path) |
 | `config/yambar/memswap.sh` | `~/.config/yambar/memswap.sh` | Feeds memory/swap numbers to the bar |
+| `config/yambar/scratchpad.sh` | `~/.config/yambar/scratchpad.sh` | Feeds scratchpad windows to the bar (sway) |
 | `config/rofi/config.rasi` | `~/.config/rofi/config.rasi` | Launcher modes and theme |
 | `config/rofi/scripts/websearch.sh` | `~/.config/rofi/scripts/…` | rofi "Web" mode (DuckDuckGo in Firefox) |
 | `config/rofi/scripts/powermenu.sh` | `~/.config/rofi/scripts/…` | Lock / suspend / hibernate / log out / reboot / shut down |
@@ -267,6 +268,7 @@ labwc:  󰀻 Apps │ window title                          (same right side)
 | **󰀻 Apps** | Launcher button | Click: rofi app launcher |
 | **Workspaces** (sway) | Each workspace number. Focused = blue block, urgent = red, other visible = grey block, hidden = dim text. Resize mode name appears in yellow when active. | Click: go there. Right-click: send the focused window there. Scroll: previous/next workspace. |
 | **󰁍 󰁔 󰐕** (sway) | Workspace buttons | 󰁍 / 󰁔: previous / next workspace on this output. 󰐕: go to the lowest-numbered empty workspace. Right-click 󰐕: take the focused window with you. |
+| **│ 󰈹 ** (sway) | Scratchpad windows | One glyph per scratchpad window, from its app_id (generic 󰣆 otherwise), only when the scratchpad isn't empty. Hidden windows in the normal colour, shown ones in blue. Up to 6. | Click: bring a hidden window up floating (or focus a shown one). Right-click: restore it tiled into the current workspace, out of the scratchpad. |
 | **Window title** | Focused window's title (max 80 characters) | — |
 | **󰤨 Network** | yambar's built-in `network` module. Wi-Fi (`wlan0`): signal-strength icon (4 steps, updated every 5s) and SSID; dim `󰤮 offline` when not associated. Ethernet (`enp4s0`): `󰈀 wired` only while a cable is in. Other interfaces are hidden. Interface names are hard-coded in the config. | Click: toggles the `wifi-panel` popup (networks by signal, current one in blue with ✓; click to connect, new secured networks ask for a password; details card, Disconnect/Forget, radio toggle, rescan, Network settings opens `nmtui`) |
 | **󰻠 CPU** | Total CPU usage %, updated every 2s | — |
@@ -286,6 +288,12 @@ labwc:  󰀻 Apps │ window title                          (same right side)
   `{swap_used:.1}/{swap_total:.1}G`.
 - **CPU** uses the built-in `cpu` module. It produces one item per core plus the total
   (`id == -1`); the config only renders the total. (Per-core bars were tried and removed.)
+- **Scratchpad windows** come from `scratchpad.sh` (yambar `script` module). It re-reads
+  `swaymsg -t get_tree` on every sway window/workspace event and picks cons whose
+  `scratchpad_state` isn't `none` (that includes shown ones; those under `__i3_scratch` are
+  hidden). yambar can't render a variable-length list, so windows fill fixed slots `s1`..`s6`
+  (`sN`, `sN_id`, `sN_icon`, `sN_shown`, plus `any`). For more, raise `SLOTS` and copy a
+  slot in `sway.yml`. Add app glyphs in the script's `icon` function.
 - **Muted volume strikethrough.** yambar can't strike text, and the Unicode combining-stroke
   character isn't composed by its text renderer (it showed as `1–5–%–`). Instead the number
   gets two stacked underline decorations: one in the dim colour, 25px tall (reaching the middle

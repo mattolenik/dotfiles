@@ -76,6 +76,113 @@ bar:
                     left: /home/matt/.config/sway/scripts/new-workspace.sh
                     right: /home/matt/.config/sway/scripts/new-workspace.sh move
 
+    # Scratchpad windows (see scratchpad.sh): hidden ones in fg, shown ones in accent.
+    # Click: bring a hidden window up floating, or focus a shown one.
+    # Right-click: restore it, tiled, into the current workspace (leaves the scratchpad).
+    - script:
+        path: /home/matt/.config/yambar/scratchpad.sh
+        content:
+          - map:
+              default: {empty: {}}
+              conditions:
+                any: {string: {text: "│", foreground: *line, right-margin: 6}}
+          - map:
+              default: {empty: {}}
+              conditions:
+                s1 && ~s1_shown:
+                  string:
+                    text: " {s1_icon} "
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s1_id}] scratchpad show'
+                      right: swaymsg --quiet '[con_id={s1_id}] scratchpad show, floating disable'
+                s1 && s1_shown:
+                  string:
+                    text: " {s1_icon} "
+                    foreground: *accent
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s1_id}] focus'
+                      right: swaymsg --quiet '[con_id={s1_id}] floating disable'
+          - map:
+              default: {empty: {}}
+              conditions:
+                s2 && ~s2_shown:
+                  string:
+                    text: " {s2_icon} "
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s2_id}] scratchpad show'
+                      right: swaymsg --quiet '[con_id={s2_id}] scratchpad show, floating disable'
+                s2 && s2_shown:
+                  string:
+                    text: " {s2_icon} "
+                    foreground: *accent
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s2_id}] focus'
+                      right: swaymsg --quiet '[con_id={s2_id}] floating disable'
+          - map:
+              default: {empty: {}}
+              conditions:
+                s3 && ~s3_shown:
+                  string:
+                    text: " {s3_icon} "
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s3_id}] scratchpad show'
+                      right: swaymsg --quiet '[con_id={s3_id}] scratchpad show, floating disable'
+                s3 && s3_shown:
+                  string:
+                    text: " {s3_icon} "
+                    foreground: *accent
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s3_id}] focus'
+                      right: swaymsg --quiet '[con_id={s3_id}] floating disable'
+          - map:
+              default: {empty: {}}
+              conditions:
+                s4 && ~s4_shown:
+                  string:
+                    text: " {s4_icon} "
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s4_id}] scratchpad show'
+                      right: swaymsg --quiet '[con_id={s4_id}] scratchpad show, floating disable'
+                s4 && s4_shown:
+                  string:
+                    text: " {s4_icon} "
+                    foreground: *accent
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s4_id}] focus'
+                      right: swaymsg --quiet '[con_id={s4_id}] floating disable'
+          - map:
+              default: {empty: {}}
+              conditions:
+                s5 && ~s5_shown:
+                  string:
+                    text: " {s5_icon} "
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s5_id}] scratchpad show'
+                      right: swaymsg --quiet '[con_id={s5_id}] scratchpad show, floating disable'
+                s5 && s5_shown:
+                  string:
+                    text: " {s5_icon} "
+                    foreground: *accent
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s5_id}] focus'
+                      right: swaymsg --quiet '[con_id={s5_id}] floating disable'
+          - map:
+              default: {empty: {}}
+              conditions:
+                s6 && ~s6_shown:
+                  string:
+                    text: " {s6_icon} "
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s6_id}] scratchpad show'
+                      right: swaymsg --quiet '[con_id={s6_id}] scratchpad show, floating disable'
+                s6 && s6_shown:
+                  string:
+                    text: " {s6_icon} "
+                    foreground: *accent
+                    on-click:
+                      left: swaymsg --quiet '[con_id={s6_id}] focus'
+                      right: swaymsg --quiet '[con_id={s6_id}] floating disable'
+
     # Title of the focused window
     - foreign-toplevel:
         content:
