@@ -131,7 +131,7 @@ all-day span's end date is inclusive (`dec 20 - dec 27` covers the 27th).
 
 A small Rust popup (repo `~/widgets/fantical`, installed to `~/.local/bin/fantical`). Clicking
 the yambar clock or pressing `$mod+c` runs `fantical-toggle`, which opens it at the top right
-or closes it if already open; it also closes when it loses focus. It shows an agenda and month
+or closes it if already open; otherwise it stays open until Escape. It shows an agenda and month
 grid, and has a quick-add field (syntax: see the spec,
 `~/widgets/fantical/docs/superpowers/specs/2026-11-30-fantical-design.md`). Some calendars
 (e.g. holidays, birthdays) are read-only. It reads the `.ics` files under
