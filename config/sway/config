@@ -163,6 +163,8 @@ for_window [app_id="me.olenik.activity-monitor"] resize set width 640 px
 exec yambar -c ~/.config/yambar/sway.yml
 # Notification daemon (screenshot notifications, etc.)
 exec mako
+# Polkit auth agent (password prompts for btrfs-assistant, etc.)
+exec /usr/lib/soteria-polkit/soteria
 
 include /etc/sway/config.d/*
 
