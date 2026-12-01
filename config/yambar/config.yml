@@ -42,6 +42,30 @@ bar:
                 - string: {text: "{title}", max: 80}
 
   right:
+    # Network (built-in module; one instance per interface, so hide all but
+    # wlan0 and enp4s0). Wi-Fi: signal icon + SSID; Ethernet: icon when cabled.
+    - network:
+        poll-interval: 5000
+        content:
+          map:
+            # Click: rofi Wi-Fi menu
+            on-click: /home/matt/.config/rofi/scripts/wifimenu.sh
+            default: {empty: {}}
+            conditions:
+              name == wlan0 && ssid != "":
+                map:
+                  default: {string: {text: "󰤟  {ssid}"}}
+                  conditions:
+                    quality >= 75: {string: {text: "󰤨  {ssid}"}}
+                    quality >= 50: {string: {text: "󰤥  {ssid}"}}
+                    quality >= 25: {string: {text: "󰤢  {ssid}"}}
+              name == wlan0 && ssid == "":
+                string: {text: "󰤮  offline", foreground: *dim}
+              name == enp4s0 && carrier:
+                string: {text: "󰈀  wired"}
+
+    - label: *separator
+
     # CPU: total usage
     - cpu:
         poll-interval: 2000

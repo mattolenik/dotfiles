@@ -17,7 +17,7 @@ sway was set up to feel like it.
                          │             ──► scripts/new-workspace.sh             │
                          │             ──► ~/.local/bin/fantical-toggle (cal.)  │
                          └──────────────────────────────────────────────────────┘
- yambar ──► memswap.sh (/proc/meminfo), pulse (volume), clock ──► fantical-toggle, power ──► powermenu.sh
+ yambar ──► memswap.sh (/proc/meminfo), pulse (volume), network ──► wifimenu.sh, clock ──► fantical-toggle, power ──► powermenu.sh
 ```
 
 ---
@@ -41,6 +41,7 @@ the symlink yourself) or the live location won't see it.
 | `config/rofi/config.rasi` | `~/.config/rofi/config.rasi` | Launcher modes and theme |
 | `config/rofi/scripts/websearch.sh` | `~/.config/rofi/scripts/…` | rofi "Web" mode (DuckDuckGo in Firefox) |
 | `config/rofi/scripts/powermenu.sh` | `~/.config/rofi/scripts/…` | Lock / suspend / hibernate / log out / reboot / shut down |
+| `config/rofi/scripts/wifimenu.sh` | `~/.config/rofi/scripts/…` | Wi-Fi menu (nmcli): pick a network, toggle Wi-Fi, open nmtui |
 | `config/labwc/{rc.xml,menu.xml,autostart}` | `~/.config/labwc/…` | The labwc session |
 | `CALENDAR.md` | — | Full docs for the calendar setup (see §8) |
 
@@ -223,6 +224,7 @@ Papirus-Dark icons, fuzzy matching, `sans 11`.
 | **Web** | Open the launcher, press Ctrl+Tab (or Shift+→, or click the mode button) | Type a query, Enter → DuckDuckGo in Firefox. Bangs work: `!w` Wikipedia, `!aw` Arch Wiki, `!yt` YouTube. (`websearch.sh`) |
 | **Run** | Ctrl+Tab again | Run any command |
 | **Windows** | Alt+Tab | Switch to an open window |
+| **Wi-Fi menu** | Click the bar's network readout | Networks de-duplicated and sorted by signal, current one first in the accent colour, 󰌾 = secured. Saved networks connect directly; a new secured one asks for its password (hidden). Also: Disconnect, Rescan, Turn Wi-Fi on/off, Network settings (`nmtui` in a floating ghostty). Result shown as a mako notification; a failed first connect deletes the half-made profile. (`wifimenu.sh`; `--print` lists the rows without rofi) |
 | **Power menu** | Bar's red power button | Lock (swaylock, black), Suspend, Hibernate, Log out, Reboot, Shut down. (`powermenu.sh`) |
 
 The power menu works under both sway and labwc. Hibernate first asks logind whether it's
@@ -264,6 +266,7 @@ labwc:  󰀻 Apps │ window title                          (same right side)
 | **Workspaces** (sway) | Each workspace number. Focused = blue block, urgent = red, other visible = grey block, hidden = dim text. Resize mode name appears in yellow when active. | Click: go there. Right-click: send the focused window there. Scroll: previous/next workspace. |
 | **󰁍 󰁔 󰐕** (sway) | Workspace buttons | 󰁍 / 󰁔: previous / next workspace on this output. 󰐕: go to the lowest-numbered empty workspace. Right-click 󰐕: take the focused window with you. |
 | **Window title** | Focused window's title (max 80 characters) | — |
+| **󰤨 Network** | yambar's built-in `network` module. Wi-Fi (`wlan0`): signal-strength icon (4 steps, updated every 5s) and SSID; dim `󰤮 offline` when not associated. Ethernet (`enp4s0`): `󰈀 wired` only while a cable is in. Other interfaces are hidden. Interface names are hard-coded in the config. | Click: rofi Wi-Fi menu |
 | **󰻠 CPU** | Total CPU usage %, updated every 2s | — |
 | ** Memory** | Used / total RAM in GiB. "Used" = total − available, so disk cache doesn't count (matches `free`). | — |
 | **󰓡 Swap** | Swap used in GiB. Grey when empty, yellow when anything is swapped out. | — |

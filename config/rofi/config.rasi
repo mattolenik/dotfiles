@@ -35,6 +35,8 @@ configuration {
     normal-foreground:           @fg;
     alternate-normal-foreground: @fg;
     separatorcolor:              @bg-alt;
+    blue:                        @accent;   /* "active" rows, e.g. current Wi-Fi */
+    red:                         #f38ba8ff; /* "urgent" rows */
 }
 
 window {
