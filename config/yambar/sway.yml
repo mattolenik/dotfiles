@@ -93,8 +93,8 @@ bar:
         poll-interval: 5000
         content:
           map:
-            # Click: rofi Wi-Fi menu
-            on-click: /home/matt/.config/rofi/scripts/wifimenu.sh
+            # Click: wifi-panel popup
+            on-click: /home/matt/.local/bin/wifi-panel-toggle
             default: {empty: {}}
             conditions:
               name == wlan0 && ssid != "":
