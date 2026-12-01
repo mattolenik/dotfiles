@@ -151,6 +151,8 @@ for_window [class="steam" title="^(Friends List|Steam Settings|Steam - News.*)$"
 for_window [window_role="pop-up"] floating enable
 for_window [window_type="dialog"] floating enable
 for_window [app_id="me.olenik.ikhal"] floating enable, resize set 1100 700, move position center
+# Activity monitor (yambar CPU/memory click): a narrow tiled column on the right
+for_window [app_id="me.olenik.activity-monitor"] resize set width 640 px
 
 ### Bar: yambar (sway variant with workspaces), instead of swaybar
 exec yambar -c ~/.config/yambar/sway.yml

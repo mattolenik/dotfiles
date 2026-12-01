@@ -94,7 +94,7 @@ bar:
           map:
             conditions:
               id < 0:
-                - string: {text: "󰻠 {cpu:2}%"}
+                - string: {text: "󰻠 {cpu:2}%", on-click: /home/matt/.local/bin/activity-monitor-toggle cpu}
 
     - label: *separator
 
@@ -102,13 +102,13 @@ bar:
     - script:
         path: /home/matt/.config/yambar/memswap.sh
         content:
-          - string: {text: "  {mem_used:.1}/{mem_total:.1}G", right-margin: 21}
+          - string: {text: "  {mem_used:.1}/{mem_total:.1}G", right-margin: 21, on-click: /home/matt/.local/bin/activity-monitor-toggle mem}
           - map:
               conditions:
                 swap_pct > 0:
-                  string: {text: "󰓡 {swap_used:.1}G", foreground: *warn}
+                  string: {text: "󰓡 {swap_used:.1}G", foreground: *warn, on-click: /home/matt/.local/bin/activity-monitor-toggle mem}
                 swap_pct == 0:
-                  string: {text: "󰓡 {swap_used:.1}G", foreground: *dim}
+                  string: {text: "󰓡 {swap_used:.1}G", foreground: *dim, on-click: /home/matt/.local/bin/activity-monitor-toggle mem}
 
     - label: *separator
 
