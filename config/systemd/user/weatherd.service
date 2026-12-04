@@ -1,0 +1,10 @@
+[Unit]
+Description=Weather cache for the statusbar and weather widget
+
+[Service]
+ExecStart=%h/.local/bin/weatherd
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

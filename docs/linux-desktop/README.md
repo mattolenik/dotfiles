@@ -9,14 +9,14 @@ terminal. A **labwc** (stacking) session also exists and shares the bar, rofi an
 sway was set up to feel like it.
 
 ```
-                         ┌──────────────────────── sway ────────────────────────┐
- login ── sway session ──┤ exec yambar -c ~/.config/yambar/sway.yml   (bar)      │
-                         │ exec mako                                 (notify)   │
-                         │ keybindings ──► rofi (apps, web, windows, power)     │
-                         │             ──► scripts/screenshot.sh (grim, slurp)  │
-                         │             ──► scripts/new-workspace.sh             │
-                         │             ──► ~/.local/bin/fantical-toggle (cal.)  │
-                         └──────────────────────────────────────────────────────┘
+                         ┌────────────────────────────────────── sway ──────────────────────────────────────┐
+ login ── sway session ──┤ exec sh -c 'until /home/matt/.local/bin/statusbar; do sleep 2; done'      (bar)  │
+                         │ exec mako                                                              (notify)  │
+                         │ keybindings ──► rofi (apps, web, windows, power)                                 │
+                         │             ──► scripts/screenshot.sh (grim, slurp)                              │
+                         │             ──► scripts/new-workspace.sh                                         │
+                         │             ──► ~/.local/bin/fantical-toggle (cal.)                              │
+                         └──────────────────────────────────────────────────────────────────────────────────┘
  yambar ──► memswap.sh (/proc/meminfo), pulse (volume), network ──► wifi-panel-toggle, clock ──► fantical-toggle, power ──► powermenu.sh
 ```
 
@@ -35,7 +35,8 @@ the symlink yourself) or the live location won't see it.
 | `config/sway/config` | `~/.config/sway/config` | sway: look, input, every keybinding, window rules, startup |
 | `config/sway/scripts/new-workspace.sh` | `~/.config/sway/scripts/…` | Jump to (or move a window to) the lowest empty workspace |
 | `config/sway/scripts/screenshot.sh` | `~/.config/sway/scripts/…` | Screenshots + notifications |
-| `config/yambar/sway.yml` | `~/.config/yambar/sway.yml` | Bar used **under sway** (adds workspaces) |
+| `~/widgets/statusbar` (separate repo) | `~/.local/bin/statusbar` | Bar used **under sway** (eframe/egui layer-shell; scratchpad icons with hover previews) |
+| `config/yambar/sway.yml` | `~/.config/yambar/sway.yml` | Former sway bar (adds workspaces); kept as fallback |
 | `config/yambar/config.yml` | `~/.config/yambar/config.yml` | Bar used **under labwc** (yambar's default path) |
 | `config/yambar/memswap.sh` | `~/.config/yambar/memswap.sh` | Feeds memory/swap numbers to the bar |
 | `config/yambar/scratchpad.sh` | `~/.config/yambar/scratchpad.sh` | Feeds scratchpad windows to the bar (sway) |
@@ -43,6 +44,8 @@ the symlink yourself) or the live location won't see it.
 | `config/rofi/scripts/websearch.sh` | `~/.config/rofi/scripts/…` | rofi "Web" mode (DuckDuckGo in Firefox) |
 | `config/rofi/scripts/powermenu.sh` | `~/.config/rofi/scripts/…` | Lock / suspend / hibernate / log out / reboot / shut down |
 | `~/widgets/wifi-panel` (separate repo) | `~/.local/bin/wifi-panel`, `wifi-panel-toggle` | Wi-Fi popup (eframe + nmcli): pick a network, join, details, radio on/off |
+| `~/widgets/weather` (separate repo) | `~/.local/bin/weather`, `weatherd`, `weather-toggle`, `weather-detach` | Weather popup (eframe) and `weatherd`, the background service that fetches Open-Meteo every 15 min for the bar and the widget |
+| `config/systemd/user/weatherd.service` | `~/.config/systemd/user/weatherd.service` | Runs `weatherd` (`systemctl --user enable --now weatherd`; logs: `journalctl --user -u weatherd`). Its only state is the chosen place, `~/.local/state/weather/location`, set from the widget. |
 | `config/labwc/{rc.xml,menu.xml,autostart}` | `~/.config/labwc/…` | The labwc session |
 | `CALENDAR.md` | — | Full docs for the calendar setup (see §8) |
 
@@ -112,7 +115,7 @@ logout needed; `exec` lines don't rerun on reload). Check for errors first with
 
 | Line | Why |
 |---|---|
-| `exec yambar -c ~/.config/yambar/sway.yml` | The bar (replaces swaybar). |
+| `exec sh -c 'until /home/matt/.local/bin/statusbar; do sleep 2; done'` | The bar (replaces swaybar; was yambar). The loop restarts it 2 s after a crash; it stops when the bar exits cleanly (sway quit, or another instance already holds the lock). |
 | `exec mako` | Notification daemon. Needed for screenshot and calendar notifications. Without it notifications go nowhere. |
 | `include /etc/sway/config.d/*` | System snippet that exports the session environment to systemd/D-Bus. |
 
@@ -123,8 +126,10 @@ logout needed; `exec` lines don't rerun on reload). Check for errors first with
 | Firefox Picture-in-Picture | Floating + sticky (stays on every workspace) |
 | Steam Friends List / Settings / News | Floating |
 | Any `pop-up` role or `dialog` type | Floating |
-| `fantical` (app_id `me.olenik.fantical`) | Floating, sticky, 380×640, top right under the clock |
+| `fantical` (app_id `me.olenik.fantical`) | Floating, sticky, 380×640, top right under the clock. Detach (`fantical-detach`) makes it a 380 px tiled column; same × and Escape rules as `weather` |
 | `wifi-panel` (app_id `me.olenik.wifi-panel`) | Floating, sticky, 380×392, under the bar's network item |
+| `activity-monitor` (app_id `me.olenik.activity-monitor`) | Floating, sticky, 640×1100, right-aligned under the bar. Detach (`activity-monitor-detach`) makes it a 640 px tiled column; same × and Escape rules as `weather` |
+| `weather` (app_id `me.olenik.weather`) | Floating, sticky, 640×1000, right-aligned under the bar (like fantical). Its Detach button (`weather-detach`) makes it a 640 px tiled column at the right or left edge of the workspace, by which half of the screen the popup is in; one-way. Its × button (far right) closes it; once detached, Escape no longer does. If sway has `focus_follows_mouse no`, a floating popup also closes when you click off it (with focus-follows-mouse it can’t tell a click from the pointer passing over, so it doesn’t) |
 
 ---
 
@@ -147,6 +152,8 @@ arrow keys, everywhere they appear.
 | Super+Shift+E | Exit sway (asks first) |
 
 ### Focus and moving windows
+
+Focus changes on click only (`focus_follows_mouse no`), not when the pointer passes over a window.
 
 | Keys | Action |
 |---|---|
@@ -237,6 +244,15 @@ possible and explains why not if it isn't (needs an on-disk swap at least as big
 
 ## 6. yambar (the status bar)
 
+> **Under sway the bar is now `statusbar`** (`~/widgets/statusbar`, Rust + egui, installed to
+> `~/.local/bin/statusbar`, started by `exec sh -c 'until /home/matt/.local/bin/statusbar; do sleep 2; done'` in the sway config (sway's PATH lacks ~/.local/bin; the loop restarts it after a crash)). It draws the
+> items listed below itself. The scratchpad shows each window's app icon with a hover
+> preview, and has no 6-slot limit. The yambar files are kept: to go back, put
+> `exec yambar -c ~/.config/yambar/sway.yml` in the sway config instead of the statusbar exec line,
+> then `pkill -f 'until /home/matt/.local/bin/statusbar'; pkill -x statusbar; swaymsg exec 'yambar -c ~/.config/yambar/sway.yml'`
+> (stop the restart loop first, or it brings the bar back).
+> labwc still uses yambar. The rest of this section describes yambar's configs.
+
 Two configs that are kept **identical except for**:
 
 | | `sway.yml` (sway) | `config.yml` (labwc) |
@@ -268,13 +284,14 @@ labwc:  󰀻 Apps │ window title                          (same right side)
 | **󰀻 Apps** | Launcher button | Click: rofi app launcher |
 | **Workspaces** (sway) | Each workspace number. Focused = blue block, urgent = red, other visible = grey block, hidden = dim text. Resize mode name appears in yellow when active. | Click: go there. Right-click: send the focused window there. Scroll: previous/next workspace. |
 | **󰁍 󰁔 󰐕** (sway) | Workspace buttons | 󰁍 / 󰁔: previous / next workspace on this output. 󰐕: go to the lowest-numbered empty workspace. Right-click 󰐕: take the focused window with you. |
-| **│ 󰈹 ** (sway) | Scratchpad windows | One glyph per scratchpad window, from its app_id (generic 󰣆 otherwise), only when the scratchpad isn't empty. Hidden windows in the normal colour, shown ones in blue. Up to 6. | Click: bring a hidden window up floating (or focus a shown one). Right-click: restore it tiled into the current workspace, out of the scratchpad. |
+| **│ 󰈹 ** (sway) | Scratchpad windows | One glyph per scratchpad window, from its app_id (generic 󰣆 otherwise), only when the scratchpad isn't empty. Hidden windows in the normal colour, shown ones in blue. (statusbar: app icons with hover previews, no limit.) | Click: bring a hidden window up floating (or focus a shown one). Right-click: restore it tiled into the current workspace, out of the scratchpad. |
 | **Window title** | Focused window's title (max 80 characters) | — |
 | **󰤨 Network** | yambar's built-in `network` module. Wi-Fi (`wlan0`): signal-strength icon (4 steps, updated every 5s) and SSID; dim `󰤮 offline` when not associated. Ethernet (`enp4s0`): `󰈀 wired` only while a cable is in. Other interfaces are hidden. Interface names are hard-coded in the config. | Click: toggles the `wifi-panel` popup (networks by signal, current one in blue with ✓; click to connect, new secured networks ask for a password; details card, Disconnect/Forget, radio toggle, rescan, Network settings opens `nmtui`) |
 | **󰻠 CPU** | Total CPU usage %, updated every 2s | — |
 | ** Memory** | Used / total RAM in GiB. "Used" = total − available, so disk cache doesn't count (matches `free`). | — |
 | **󰓡 Swap** | Swap used in GiB. Grey when empty, yellow when anything is swapped out. | — |
 | **󰕾 Volume** | Default output volume. When muted: muted-speaker icon, grey number with a line through it. | Click: mute/unmute. Scroll: ±5%. |
+| **󰖐 Weather** (statusbar) | Condition icon and temperature (°F) of the place chosen in the weather widget, from `weatherd`. Grey when the data is over an hour old; `󰖐 --` when it's over 6 h old, no place is set, or `weatherd` isn't running. | Click: toggles the `weather` popup (today with hourly precipitation, 7 day tiles; click a day to see it, Esc goes back; click the place name or press `/` to change it, `r` refreshes) |
 | **Date  Time** | `Mon Nov 30` (dim) and `13:51` (blue) | Click either: toggles the `fantical` calendar popup |
 | **󰐥 Power** | Red power icon | Click: rofi power menu |
 
@@ -291,9 +308,7 @@ labwc:  󰀻 Apps │ window title                          (same right side)
 - **Scratchpad windows** come from `scratchpad.sh` (yambar `script` module). It re-reads
   `swaymsg -t get_tree` on every sway window/workspace event and picks cons whose
   `scratchpad_state` isn't `none` (that includes shown ones; those under `__i3_scratch` are
-  hidden). yambar can't render a variable-length list, so windows fill fixed slots `s1`..`s6`
-  (`sN`, `sN_id`, `sN_icon`, `sN_shown`, plus `any`). For more, raise `SLOTS` and copy a
-  slot in `sway.yml`. Add app glyphs in the script's `icon` function.
+  hidden). (yambar fallback only: it fills fixed slots `s1`..`s6`, `sN`, `sN_id`, `sN_icon`, `sN_shown`, plus `any`; add app glyphs in the script's `icon` function. statusbar has no such limit.)
 - **Muted volume strikethrough.** yambar can't strike text, and the Unicode combining-stroke
   character isn't composed by its text renderer (it showed as `1–5–%–`). Instead the number
   gets two stacked underline decorations: one in the dim colour, 25px tall (reaching the middle
