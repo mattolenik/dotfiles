@@ -131,6 +131,8 @@ logout needed; `exec` lines don't rerun on reload). Check for errors first with
 | `activity-monitor` (app_id `me.olenik.activity-monitor`) | Floating, sticky, 640×1100, right-aligned under the bar. Detach (`activity-monitor-detach`) makes it a 640 px tiled column; same × and Escape rules as `weather` |
 | `weather` (app_id `me.olenik.weather`) | Floating, sticky, 640×1000, right-aligned under the bar (like fantical). Its Detach button (`weather-detach`) makes it a 640 px tiled column at the right or left edge of the workspace, by which half of the screen the popup is in; one-way. Its × button (far right) closes it; once detached, Escape no longer does. If sway has `focus_follows_mouse no`, a floating popup also closes when you click off it (with focus-follows-mouse it can’t tell a click from the pointer passing over, so it doesn’t) |
 
+The positions above apply when a popup is opened by a key. Opened by clicking the statusbar, each popup (wifi-panel, volume-panel, activity-monitor, weather, fantical) is moved to sit centred under the item clicked, kept 10 px inside the screen edges.
+
 ---
 
 ## 4. Hotkeys
