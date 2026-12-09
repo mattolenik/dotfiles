@@ -290,7 +290,7 @@ labwc:  󰀻 Apps │ window title                          (same right side)
 | **󰻠 CPU** | Total CPU usage %, updated every 2s | — |
 | ** Memory** | Used / total RAM in GiB. "Used" = total − available, so disk cache doesn't count (matches `free`). | — |
 | **󰓡 Swap** | Swap used in GiB. Grey when empty, yellow when anything is swapped out. | — |
-| **󰕾 Volume** | Default output volume. When muted: muted-speaker icon, grey number with a line through it. | Click: mute/unmute. Scroll: ±5%. |
+| **󰕾 Volume** | Default output volume. When muted: muted-speaker icon, grey number with a line through it. | Click: toggles the `volume-panel` popup (outputs, apps, microphone with level, now playing; mute is in the panel); Esc or clicking off closes. Scroll: ±5%. |
 | **󰃟 Brightness** | Monitor brightness over DDC/CI (`ddcutil`). Hidden when no monitor answers. Changes made with the monitor's own buttons show after the next scroll. | Scroll: ±5%. |
 | **󰖐 Weather** (statusbar) | Condition icon and temperature (°F) of the place chosen in the weather widget, from `weatherd`. Grey when the data is over an hour old; `󰖐 --` when it's over 6 h old, no place is set, or `weatherd` isn't running. | Click: toggles the `weather` popup (today with hourly precipitation, 7 day tiles; click a day to see it, Esc goes back; click the place name or press `/` to change it, `r` refreshes) |
 | **Date  Time** | `Mon Nov 30` (dim) and `13:51` (blue) | Click either: toggles the `fantical` calendar popup |

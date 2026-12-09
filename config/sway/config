@@ -163,6 +163,8 @@ for_window [app_id="me.olenik.fantical"] floating enable, sticky enable, resize 
 for_window [app_id="me.olenik.nmtui"] floating enable, resize set 900 700, move position center
 # shortcut: fixed position for the single 5120x1440 output
 for_window [app_id="me.olenik.wifi-panel"] floating enable, sticky enable, resize set 380 392, move position 3852 0
+# shortcut: fixed position for the single 5120x1440 output
+for_window [app_id="me.olenik.volume-panel"] floating enable, sticky enable, move position 4368 0
 # Activity monitor popup (statusbar CPU/memory click), right-aligned under the bar; fixed for the single 5120x1440 output
 for_window [app_id="me.olenik.activity-monitor"] floating enable, sticky enable, resize set 640 1100, move position 4470 0
 # Weather popup (statusbar weather click), right-aligned under the bar like fantical; fixed for the single 5120x1440 output
