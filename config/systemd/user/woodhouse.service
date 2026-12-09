@@ -1,0 +1,8 @@
+[Unit]
+Description=Woodhouse launcher and window switcher
+
+[Service]
+ExecStart=%h/.local/bin/woodhouse daemon
+Restart=on-failure
+RestartSec=2
+KillMode=process

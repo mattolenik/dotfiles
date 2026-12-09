@@ -145,8 +145,8 @@ arrow keys, everywhere they appear.
 | Keys | Action |
 |---|---|
 | Super+Return | Terminal (ghostty) |
-| Super+Space / Super+D | App launcher (rofi; Ctrl+Tab or Shift+→ cycles Apps → Web → Run) |
-| Alt+Tab | Window switcher (rofi) |
+| Super+Space / Super+D | App launcher (Woodhouse) |
+| Alt+Tab / Alt+Shift+Tab | Window switcher (Woodhouse), next / previous |
 | Super+C | Toggle the fantical calendar popup (quick-add field focused) |
 | Super+Shift+Q | Close the focused window |
 | Super+Q | Quit the focused app (SIGTERM to its process; a terminal dies with whatever runs in it) |
@@ -226,17 +226,25 @@ These also work while the screen is locked (`--locked`).
 
 ---
 
-## 5. rofi (launcher and menus)
+## 5. Woodhouse (launcher and window switcher)
 
-Config: `~/.dotfiles/config/rofi/config.rasi`. Rounded dark window with an accent border,
-Papirus-Dark icons, fuzzy matching, `sans 11`.
+Repo: `~/widgets/woodhouse` (Rust, egui on a layer-shell overlay). Runs as the systemd user
+service `woodhouse.service` (unit in `config/systemd/user/`, symlinked like weatherd; no
+`[Install]`, sway starts it with `exec systemctl --user start woodhouse` after its
+`include` line). Logs: `journalctl --user -u woodhouse`. Install: `cargo install --path . --root ~/.local`.
+
+| What | How to get there | What it does |
+|---|---|---|
+| **Launcher** | Super+Space, Super+D, or the bar's "Apps" button | One list of apps, running windows, `$PATH` commands and a "search the web" row. Enter launches or focuses the running app; Shift+Enter opens a second instance; Up on an empty query shows past searches; `!w` etc. are DuckDuckGo bangs. Ctrl+Enter runs the typed text as a shell command. Thumbnails are live. Esc clears the typed text; Esc on an empty search closes. |
+| **Switcher** | Alt+Tab / Alt+Shift+Tab | Windows in most-recently-used order, minimized last. Tap to go back one; hold Alt to step, release to switch. |
+
+## 5b. rofi (power menu and labwc launcher)
+
+Config: `~/.dotfiles/config/rofi/config.rasi`. Under sway rofi is now only the power menu;
+under labwc it is still the launcher and window switcher.
 
 | Mode | How to get there | What it does |
 |---|---|---|
-| **Apps** (`combi`: `drun` + Web) | Super+Space, Super+D, or the bar's "Apps" button | Launch installed applications. A permanent "Search the web" row sits under the app matches; when nothing matches it is the only, highlighted row, so Enter searches DuckDuckGo for what you typed. Ctrl+Enter runs the typed text as a command. |
-| **Web** | Open the launcher, press Ctrl+Tab (or Shift+→, or click the mode button) | Type a query, Enter → DuckDuckGo in Firefox. Bangs work: `!w` Wikipedia, `!aw` Arch Wiki, `!yt` YouTube. (`websearch.sh`) |
-| **Run** | Ctrl+Tab again | Run any command |
-| **Windows** | Alt+Tab | Switch to an open window |
 | **Power menu** | Bar's red power button | Lock (swaylock, black), Suspend, Hibernate, Log out, Reboot, Shut down. (`powermenu.sh`) |
 
 The power menu works under both sway and labwc. Hibernate first asks logind whether it's
@@ -283,7 +291,7 @@ labwc:  󰀻 Apps │ window title                          (same right side)
 
 | Segment | Shows | Mouse |
 |---|---|---|
-| **󰀻 Apps** | Launcher button | Click: rofi app launcher |
+| **󰀻 Apps** | Launcher button | Click: Woodhouse launcher |
 | **Workspaces** (sway) | Each workspace number. Focused = blue block, urgent = red, other visible = grey block, hidden = dim text. Resize mode name appears in yellow when active. | Click: go there. Right-click: send the focused window there. Scroll: previous/next workspace. |
 | **󰁍 󰁔 󰐕** (sway) | Workspace buttons | 󰁍 / 󰁔: previous / next workspace on this output. 󰐕: go to the lowest-numbered empty workspace. Right-click 󰐕: take the focused window with you. |
 | **│ 󰈹 ** (sway) | Scratchpad windows | One glyph per scratchpad window, from its app_id (generic 󰣆 otherwise), only when the scratchpad isn't empty. Hidden windows in the normal colour, shown ones in blue. (statusbar: app icons with hover previews, no limit.) | Click: bring a hidden window up floating (or focus a shown one). Right-click: restore it tiled into the current workspace, out of the scratchpad. |

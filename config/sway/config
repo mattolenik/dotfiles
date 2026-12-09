@@ -9,7 +9,7 @@ set $down j
 set $up k
 set $right l
 set $term ghostty
-set $menu rofi -show combi
+set $menu /home/matt/.local/bin/woodhouse apps
 
 ### Look (same palette as rofi / yambar)
 font pango:sans 10
@@ -42,7 +42,8 @@ bindsym $mod+Return exec $term
 bindsym $mod+space exec $menu
 bindsym $mod+d exec $menu
 # Window switcher, like labwc's Alt+Tab
-bindsym Mod1+Tab exec rofi -modes window -show window
+bindsym Mod1+Tab exec /home/matt/.local/bin/woodhouse windows
+bindsym Mod1+Shift+Tab exec /home/matt/.local/bin/woodhouse windows --prev
 
 ### Session
 bindsym $mod+Shift+q kill
@@ -179,6 +180,9 @@ exec mako
 exec /usr/lib/soteria-polkit/soteria
 
 include /etc/sway/config.d/*
+
+# Woodhouse (launcher/switcher daemon); after the include so WAYLAND_DISPLAY/SWAYSOCK are in the user environment
+exec systemctl --user start woodhouse
 
 # Quick-add calendar event (khal + vdirsyncer, rule-based parser)
 bindsym $mod+c exec ~/.local/bin/fantical-toggle
