@@ -174,8 +174,10 @@ for_window [app_id="me.olenik.weather"] floating enable, sticky enable, resize s
 ### Bar: statusbar (~/widgets/statusbar). Back to yambar: use `exec yambar -c ~/.config/yambar/sway.yml`
 # The loop restarts the bar 2 s after a crash; it ends when the bar exits 0 (sway gone, or already running).
 exec sh -c 'until /home/matt/.local/bin/statusbar; do sleep 2; done'
-# Notification daemon (screenshot notifications, etc.)
-exec mako
+# Notification daemon (~/widgets/notifications; replaced mako). Bubbles top right; its panel
+# opens from the bell at the bar's far right. Restarts 2 s after a crash, like the bar;
+# D-Bus also starts it on demand (~/.local/share/dbus-1/services/org.freedesktop.Notifications.service).
+exec sh -c 'until /home/matt/.local/bin/notifications; do sleep 2; done'
 # Polkit auth agent (password prompts for btrfs-assistant, etc.)
 exec /usr/lib/soteria-polkit/soteria
 

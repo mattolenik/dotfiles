@@ -4,14 +4,14 @@ How the Linux desktop on this machine (CachyOS) is put together: what runs, wher
 config file lives, why it's set up the way it is, and every hotkey and mouse interaction.
 
 The main session is **sway** (tiling Wayland compositor) with **yambar** as the status bar,
-**rofi** as the launcher and menus, **mako** for notifications, and **ghostty** as the
+**rofi** as the launcher and menus, **notifications** (`~/widgets/notifications`) for notifications, and **ghostty** as the
 terminal. A **labwc** (stacking) session also exists and shares the bar, rofi and palette;
 sway was set up to feel like it.
 
 ```
                          ┌────────────────────────────────────── sway ──────────────────────────────────────┐
  login ── sway session ──┤ exec sh -c 'until /home/matt/.local/bin/statusbar; do sleep 2; done'      (bar)  │
-                         │ exec mako                                                              (notify)  │
+                         │ exec sh -c 'until /home/matt/.local/bin/notifications; do sleep 2; done' (notify)│
                          │ keybindings ──► rofi (apps, web, windows, power)                                 │
                          │             ──► scripts/screenshot.sh (grim, slurp)                              │
                          │             ──► scripts/new-workspace.sh                                         │
@@ -44,6 +44,7 @@ the symlink yourself) or the live location won't see it.
 | `config/rofi/scripts/websearch.sh` | `~/.config/rofi/scripts/…` | rofi "Web" mode (DuckDuckGo in Firefox) |
 | `config/rofi/scripts/powermenu.sh` | `~/.config/rofi/scripts/…` | Lock / suspend / hibernate / log out / reboot / shut down |
 | `~/widgets/wifi-panel` (separate repo) | `~/.local/bin/wifi-panel`, `wifi-panel-toggle` | Wi-Fi popup (eframe + nmcli): pick a network, join, details, radio on/off |
+| `~/widgets/notifications` (separate repo) | `~/.local/bin/notifications`, `notifications-toggle` | The notification daemon (replaced mako): bubbles at the top right and a panel of recent notifications opened from the bell at the bar's far right. See §7. |
 | `~/widgets/weather` (separate repo) | `~/.local/bin/weather`, `weatherd`, `weather-toggle`, `weather-detach` | Weather popup (eframe) and `weatherd`, the background service that fetches Open-Meteo every 15 min for the bar and the widget |
 | `config/systemd/user/weatherd.service` | `~/.config/systemd/user/weatherd.service` | Runs `weatherd` (`systemctl --user enable --now weatherd`; logs: `journalctl --user -u weatherd`). Its only state is the chosen place, `~/.local/state/weather/location`, set from the widget. |
 | `config/labwc/{rc.xml,menu.xml,autostart}` | `~/.config/labwc/…` | The labwc session |
@@ -55,7 +56,7 @@ Not tracked / system-provided:
 |---|---|
 | `/etc/sway/config.d/50-systemd-user.conf` | Included at the end of the sway config. Exports `WAYLAND_DISPLAY`, `SWAYSOCK`, `XDG_CURRENT_DESKTOP=sway` to systemd/D-Bus so user services and portals work. |
 | `/etc/sway/config` | Sway's stock config. **Not loaded** (ours replaces it). |
-| `~/.config/mako/` | Doesn't exist; mako runs with its default look. |
+| `~/.local/share/dbus-1/services/org.freedesktop.Notifications.service` | Installed from `~/widgets/notifications/assets/`. D-Bus reads this directory before `/usr/share`, so when nothing owns the notification name it starts `notifications`, not mako or plasma. mako is still installed but no longer started. |
 | `~/.local/bin/qcal`, khal / vdirsyncer configs | Calendar; see `CALENDAR.md`. |
 
 ---
@@ -116,7 +117,7 @@ logout needed; `exec` lines don't rerun on reload). Check for errors first with
 | Line | Why |
 |---|---|
 | `exec sh -c 'until /home/matt/.local/bin/statusbar; do sleep 2; done'` | The bar (replaces swaybar; was yambar). The loop restarts it 2 s after a crash; it stops when the bar exits cleanly (sway quit, or another instance already holds the lock). |
-| `exec mako` | Notification daemon. Needed for screenshot and calendar notifications. Without it notifications go nowhere. |
+| `exec sh -c 'until …/notifications; …'` | Notification daemon (`~/widgets/notifications`), restarted 2 s after a crash. Needed for screenshot, calendar and weather notifications. D-Bus also starts it on demand. |
 | `include /etc/sway/config.d/*` | System snippet that exports the session environment to systemd/D-Bus. |
 
 ### Window rules
@@ -305,6 +306,7 @@ labwc:  󰀻 Apps │ window title                          (same right side)
 | **󰖐 Weather** (statusbar) | Condition icon and temperature (°F) of the place chosen in the weather widget, from `weatherd`. Grey when the data is over an hour old; `󰖐 --` when it's over 6 h old, no place is set, or `weatherd` isn't running. | Click: toggles the `weather` popup (today with hourly precipitation, 7 day tiles; click a day to see it, Esc goes back; click the place name or press `/` to change it, `r` refreshes) |
 | **Date  Time** | `Mon Nov 30` (dim) and `13:51` (blue) | Click either: toggles the `fantical` calendar popup |
 | **󰐥 Power** | Red power icon | Click: rofi power menu |
+| **󰂚 Notifications** (statusbar) | Far right, after power. `󰂚 N` in blue: N notifications in the panel. `󰂜` grey: none. `󰂛` grey: do not disturb. | Click: toggles the notifications panel (`notifications-toggle`). Right-click: do not disturb on/off (`notifications-toggle dnd`). |
 
 ### How the trickier parts work
 
@@ -365,7 +367,7 @@ harmless.
 ## 7. Screenshots and notifications
 
 Script: `~/.dotfiles/config/sway/scripts/screenshot.sh`, using **grim** (capture), **slurp**
-(drag to select an area), **wl-copy** (clipboard) and **notify-send** → **mako**.
+(drag to select an area), **wl-copy** (clipboard) and **notify-send** → **notifications**.
 
 | Keys | Mode | Result | Notification |
 |---|---|---|---|
@@ -379,11 +381,19 @@ Script: `~/.dotfiles/config/sway/scripts/screenshot.sh`, using **grim** (capture
 - "Default viewer" is whatever `xdg-mime query default image/png` says (currently Chromium).
   To use Gwenview instead: `xdg-mime default org.kde.gwenview.desktop image/png`.
 
-**mako** handles all desktop notifications. Default mako behaviour: left-click runs the
-notification's action (here: open the screenshot), right-click dismisses it. From a terminal:
-`makoctl dismiss` (top one), `makoctl dismiss -a` (all), `makoctl list`. It has no config
-file yet, so it uses mako's plain default look; a `~/.config/mako/config` in the repo could
-theme it with the palette above.
+**notifications** (`~/widgets/notifications`, replaced mako) handles all desktop
+notifications (freedesktop spec 1.3). Bubbles stack at the top right under the bar, newest on
+top, at most 5. Low urgency stays 4 s, normal 8 s; critical (red border) and timeout-0
+notifications stay until clicked. Hovering a bubble holds it.
+
+- **Left-click** a bubble: runs its default action (here: open the screenshot) and removes it;
+  without one, it just hides the bubble. **Right-click**: dismisses it. Other actions are buttons.
+- A bubble that times out stays in the **panel** (click the bell at the bar's far right, or
+  `notifications-toggle`). Same clicks there, plus ✕ per card, *Clear all* and *Do not
+  disturb* (no bubbles except critical; everything still lands in the panel). Esc, a click
+  anywhere else, or a second bell click closes it. The panel keeps the newest 100, in memory only.
+- From a terminal: `notifications-toggle` (panel), `notifications-toggle dnd`, and
+  `busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications me.olenik.Notifications GetState` (count, dnd).
 
 ---
 
@@ -403,7 +413,7 @@ Fully documented in `~/.dotfiles/CALENDAR.md`. The parts that touch sway and the
 The stacking-window session, selectable at login. It shares rofi, the power menu and the
 palette, and starts yambar with the default `~/.config/yambar/config.yml` from
 `~/.config/labwc/autostart`. Its keybindings and menu are in `~/.config/labwc/rc.xml` and
-`menu.xml`. It doesn't start mako, and the screenshot keys are sway-only.
+`menu.xml`. It doesn't start a notification daemon itself; D-Bus starts `notifications` on the first notification. The screenshot keys are sway-only.
 
 ---
 
@@ -415,6 +425,6 @@ palette, and starts yambar with the default `~/.config/yambar/config.yml` from
 | Apply a yambar change | `pkill -x yambar; yambar -c ~/.config/yambar/sway.yml &` |
 | Add a new script/config file | Put it under `~/.dotfiles/config/…`, `chmod +x` if it's a script, run `rcup` |
 | Commit changes | `cd ~/.dotfiles && git add … && git commit && git push` |
-| No notifications appear | `pgrep mako` — if it's not running, `mako &` (sway starts it at login) |
+| No notifications appear | `busctl --user status org.freedesktop.Notifications` shows who owns the name; it should be `notifications`. If nothing does, `notify-send test` starts it through D-Bus. |
 | Bar shows wrong/old content | It's a separate process: restart it (sway reload doesn't) |
 | Find a key's current binding | `swaymsg -t get_config \| jq -r .config \| grep -n <key>` |
